@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 Track Map - Melbourne, Australia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #0a0a0a;
+            color: #f0f0f0;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e10600;
+        }
+        
+        h1 {
+            color: #e10600;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+        
+        .track-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .track-visualization {
+            position: relative;
+            background-color: #1a1a1a;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+        
+        .track-image-container {
+            position: relative;
+            height: 500px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #222 100%);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+        
+        .track-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Albert_Park_Circuit_%282022%29.svg/1200px-Albert_Park_Circuit_%282022%29.svg.png');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 0.7;
+            z-index: 1;
+        }
+        
+        .track-circuit {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+        
+        .track-point {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid white;
+        }
+        
+        .track-point:hover {
+            transform: scale(1.3);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+        }
+        
+        .drs-point {
+            background-color: #0066cc;
+        }
+        
+        .speed-trap-point {
+            background-color: #ff6600;
+        }
+        
+        .track-legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+        
+        .drs-legend {
+            background-color: #0066cc;
+        }
+        
+        .speed-legend {
+            background-color: #ff6600;
+        }
+        
+        .info-panel {
+            background-color: #1a1a1a;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        .info-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .info-icon {
+            font-size: 2rem;
+            color: #e10600;
+        }
+        
+        .info-title {
+            font-size: 1.8rem;
+            color: #ffffff;
+        }
+        
+        .info-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-card {
+            background-color: #252525;
+            border-radius: 8px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .info-card.active {
+            border-left: 5px solid #e10600;
+        }
+        
+        .card-title {
+            color: #e10600;
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-details {
+            color: #cccccc;
+            font-size: 0.95rem;
+        }
+        
+        .card-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background-color: #e10600;
+            border-radius: 50%;
+            color: white;
+            font-weight: bold;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            color: #999;
+            font-size: 0.9rem;
+        }
+        
+        .f1-logo {
+            color: #e10600;
+            font-weight: bold;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+        }
+        
+        @media (max-width: 768px) {
+            .track-image-container {
+                height: 350px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .info-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-flag-checkered"></i> F1 TRACK MAP</h1>
+            <p class="subtitle">Melbourne Grand Prix Circuit, Australia</p>
+        </header>
+        
+        <div class="track-container">
+            <div class="track-visualization">
+                <div class="track-image-container">
+                    <div class="track-overlay"></div>
+                    <svg class="track-circuit" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet">
+                        <!-- Track outline representation -->
+                        <path d="M100,250 C150,200 250,180 300,200 C350,220 400,280 450,300 C500,320 550,300 600,280 C650,260 700,240 720,250 L750,280 L700,320 C650,350 600,380 550,380 C500,380 450,350 400,320 C350,290 250,280 200,290 C150,300 120,320 100,300 Z" 
+                              fill="none" stroke="#444" stroke-width="8" stroke-linecap="round"/>
+                        
+                        <!-- DRS Detection Zone 1 points -->
+                        <g class="drs-points">
+                            <!-- These will be positioned with CSS -->
+                        </g>
+                        
+                        <!-- Speed Trap points -->
+                        <g class="speed-trap-points">
+                            <!-- These will be positioned with CSS -->
+                        </g>
+                    </svg>
+                </div>
+                
+                <div class="track-legend">
+                    <div class="legend-item">
+                        <div class="legend-color drs-legend"></div>
+                        <span>DRS Detection Zone</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color speed-legend"></div>
+                        <span>Speed Trap</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-panel">
+                <div class="info-header">
+                    <div class="info-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h2 class="info-title">Track Information</h2>
+                </div>
+                
+                <div class="info-content">
+                    <!-- DRS Detection Zone 1 -->
+                    <div class="info-card active" id="info-drs">
+                        <h3 class="card-title">
+                            <span class="card-number">1</span>
+                            DRS Detection Zone 1
+                        </h3>
+                        <div class="card-details">
+                            <p>Located on the main straight between turns 15 and 16. Drivers must be within one second of the car ahead at the detection point to activate DRS.</p>
+                            <p><strong>Activation:</strong> After turn 16</p>
+                            <p><strong>Length:</strong> 380 meters</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Speed Trap -->
+                    <div class="info-card" id="info-speed">
+                        <h3 class="card-title">
+                            <span class="card-number">2</span>
+                            Speed Trap
+                        </h3>
+                        <div class="card-details">
+                            <p>Positioned on the approach to turn 1, this is where the highest speeds of the lap are recorded.</p>
+                            <p><strong>Location:</strong> Main straight before Turn 1</p>
+                            <p><strong>2023 Top Speed:</strong> 323 km/h (Max Verstappen)</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Circuit Details -->
+                    <div class="info-card" id="info-circuit">
+                        <h3 class="card-title">
+                            <span class="card-number">3</span>
+                            Circuit Details
+                        </h3>
+                        <div class="card-details">
+                            <p><strong>Circuit Name:</strong> Albert Park Circuit</p>
+                            <p><strong>First Grand Prix:</strong> 1996</p>
+                            <p><strong>Number of Laps:</strong> 58</p>
+                            <p><strong>Circuit Length:</strong> 5.278 km</p>
+                            <p><strong>Race Distance:</strong> 306.124 km</p>
+                            <p><strong>Lap Record:</strong> 1:20.235 (Sergio Pérez, 2023)</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Track Characteristics -->
+                    <div class="info-card" id="info-characteristics">
+                        <h3 class="card-title">
+                            <span class="card-number">4</span>
+                            Track Characteristics
+                        </h3>
+                        <div class="card-details">
+                            <p><strong>Corners:</strong> 14 (6 left, 8 right)</p>
+                            <p><strong>DRS Zones:</strong> 2</p>
+                            <p><strong>Average Speed:</strong> 235 km/h</p>
+                            <p><strong>Overtaking Difficulty:</strong> Medium</p>
+                            <p><strong>Tyre Stress:</strong> Medium-High</p>
+                            <p><strong>Downforce Level:</strong> Medium</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Interactive F1 Track Map | Melbourne Grand Prix Circuit</p>
+            <p>This is a demonstration for web development purposes. Track data based on 2023 season specifications.</p>
+            <p class="f1-logo">FORMULA 1</p>
+        </footer>
+    </div>
+
+    <script>
+        // Track points data - positions adjusted for the Melbourne circuit layout
+        const trackPoints = [
+            { id: "drs-1", type: "drs", number: "01", top: "28%", left: "78%", title: "DRS Detection 1", description: "Detection point for DRS Zone 1" },
+            { id: "drs-2", type: "drs", number: "02", top: "30%", left: "82%", title: "DRS Detection 2", description: "Secondary detection sensor" },
+            { id: "drs-3", type: "drs", number: "03", top: "34%", left: "85%", title: "DRS Activation", description: "DRS activation point after turn 16" },
+            { id: "drs-4", type: "drs", number: "04", top: "40%", left: "87%", title: "DRS Zone Start", description: "Beginning of DRS zone" },
+            { id: "drs-5", type: "drs", number: "05", top: "46%", left: "85%", title: "DRS Mid Zone", description: "Mid-point of DRS zone" },
+            { id: "drs-6", type: "drs", number: "06", top: "50%", left: "80%", title: "DRS Zone End", description: "End of DRS zone before turn 1" },
+            { id: "speed-1", type: "speed", number: "01", top: "55%", left: "72%", title: "Speed Trap Start", description: "Beginning of speed trap section" },
+            { id: "speed-2", type: "speed", number: "02", top: "58%", left: "65%", title: "Speed Trap Sensor 1", description: "First speed measurement point" },
+            { id: "speed-3", type: "speed", number: "03", top: "60%", left: "58%", title: "Speed Trap Sensor 2", description: "Secondary speed measurement" },
+            { id: "speed-4", type: "speed", number: "04", top: "62%", left: "50%", title: "Speed Trap Mid", description: "Mid-point of speed trap" },
+            { id: "speed-5", type: "speed", number: "05", top: "60%", left: "42%", title: "Speed Trap Sensor 3", description: "Final speed measurement" },
+            { id: "speed-6", type: "speed", number: "06", top: "58%", left: "35%", title: "Speed Trap End", description: "End of speed trap section" }
+        ];
+        
+        // Create track points on the map
+        function createTrackPoints() {
+            const trackCircuit = document.querySelector('.track-circuit');
+            
+            trackPoints.forEach(point => {
+                // Create a group for each point
+                const pointGroup = document.createElementNS("http://www.w3.org/2000/svg", "g");
+                
+                // Create circle for the point
+                const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+                circle.setAttribute("cx", point.left);
+                circle.setAttribute("cy", point.top);
+                circle.setAttribute("r", "12");
+                circle.setAttribute("class", `track-point ${point.type}-point`);
+                circle.setAttribute("data-id", point.id);
+                circle.setAttribute("data-type", point.type);
+                
+                // Create text for the point number
+                const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                text.setAttribute("x", point.left);
+                text.setAttribute("y", parseFloat(point.top) + 5);
+                text.setAttribute("text-anchor", "middle");
+                text.setAttribute("fill", "white");
+                text.setAttribute("font-size", "10");
+                text.setAttribute("font-weight", "bold");
+                text.textContent = point.number;
+                
+                // Add elements to group
+                pointGroup.appendChild(circle);
+                pointGroup.appendChild(text);
+                
+                // Add group to appropriate section
+                if (point.type === "drs") {
+                    document.querySelector('.drs-points').appendChild(pointGroup);
+                } else {
+                    document.querySelector('.speed-trap-points').appendChild(pointGroup);
+                }
+                
+                // Add click event to circle
+                circle.addEventListener('click', () => {
+                    showPointInfo(point);
+                });
+            });
+        }
+        
+        // Show information for a clicked point
+        function showPointInfo(point) {
+            // Update active card in info panel
+            const infoCards = document.querySelectorAll('.info-card');
+            infoCards.forEach(card => card.classList.remove('active'));
+            
+            // Determine which info card to show based on point type
+            let targetCardId = "";
+            if (point.type === "drs") {
+                targetCardId = "info-drs";
+            } else if (point.type === "speed") {
+                targetCardId = "info-speed";
+            }
+            
+            const targetCard = document.getElementById(targetCardId);
+            if (targetCard) {
+                targetCard.classList.add('active');
+                
+                // Scroll to info panel
+                document.querySelector('.info-panel').scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+            
+            // Highlight the clicked point
+            const allPoints = document.querySelectorAll('.track-point');
+            allPoints.forEach(p => {
+                p.style.boxShadow = "none";
+                p.style.transform = "scale(1)";
+            });
+            
+            const clickedPoint = document.querySelector(`[data-id="${point.id}"]`);
+            if (clickedPoint) {
+                clickedPoint.style.boxShadow = "0 0 20px rgba(255, 255, 255, 1)";
+                clickedPoint.style.transform = "scale(1.5)";
+                
+                // Reset after 3 seconds
+                setTimeout(() => {
+                    clickedPoint.style.boxShadow = "none";
+                    clickedPoint.style.transform = "scale(1)";
+                }, 3000);
+            }
+            
+            // Show a brief notification about the clicked point
+            showNotification(`Selected: ${point.title} - ${point.description}`);
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.backgroundColor = '#e10600';
+            notification.style.color = 'white';
+            notification.style.padding = '15px 20px';
+            notification.style.borderRadius = '5px';
+            notification.style.zIndex = '1000';
+            notification.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.3)';
+            notification.style.fontWeight = 'bold';
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 3000);
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            createTrackPoints();
+            
+            // Add click events to info cards
+            const infoCards = document.querySelectorAll('.info-card');
+            infoCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    infoCards.forEach(c => c.classList.remove('active'));
+                    card.classList.add('active');
+                });
+            });
+            
+            // Set initial active point
+            setTimeout(() => {
+                const firstPoint = trackPoints[0];
+                const firstPointElement = document.querySelector(`[data-id="${firstPoint.id}"]`);
+                if (firstPointElement) {
+                    firstPointElement.style.boxShadow = "0 0 15px rgba(255, 255, 255, 0.8)";
+                    firstPointElement.style.transform = "scale(1.3)";
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
